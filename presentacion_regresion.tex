@@ -1,0 +1,417 @@
+\documentclass[aspectratio=169,10pt]{beamer}
+
+% ==============================================================================
+% CODIFICACIÓN, IDIOMA Y PAQUETES
+% ==============================================================================
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[spanish,es-tabla]{babel}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{colortbl}
+\usepackage{array}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,shapes.geometric}
+\usepackage{hyperref}
+
+% ==============================================================================
+% TEMA MODERNO PERSONALIZADO (BASADO EN MADRID, ESTÉTICA PLANA Y LIMPIA)
+% ==============================================================================
+\usetheme{Madrid}
+\usecolortheme{default}
+
+% Paleta académica institucional (Azul Marino UNA + Teal + Ámbar)
+\definecolor{NavyPrimary}{HTML}{0F2942}
+\definecolor{NavyDark}{HTML}{0A1C2E}
+\definecolor{TealAccent}{HTML}{0D9488}
+\definecolor{AmberAccent}{HTML}{D97706}
+\definecolor{LightBg}{HTML}{F8FAFC}
+\definecolor{SoftBorder}{HTML}{CBD5E1}
+\definecolor{RowHighlight}{HTML}{ECFDF5}
+\definecolor{TextDark}{HTML}{1E293B}
+\definecolor{MutedGray}{HTML}{64748B}
+
+\setbeamercolor{palette primary}{bg=NavyPrimary,fg=white}
+\setbeamercolor{palette secondary}{bg=NavyDark,fg=white}
+\setbeamercolor{palette tertiary}{bg=TealAccent,fg=white}
+\setbeamercolor{structure}{fg=NavyPrimary}
+\setbeamercolor{title}{bg=NavyPrimary,fg=white}
+\setbeamercolor{frametitle}{bg=NavyPrimary,fg=white}
+\setbeamercolor{normal text}{fg=TextDark,bg=white}
+\setbeamercolor{item}{fg=TealAccent}
+\setbeamercolor{subitem}{fg=NavyPrimary}
+\setbeamercolor{block title}{bg=NavyPrimary,fg=white}
+\setbeamercolor{block body}{bg=LightBg,fg=TextDark}
+\setbeamercolor{block title alerted}{bg=AmberAccent,fg=white}
+\setbeamercolor{block body alerted}{bg=LightBg,fg=TextDark}
+\setbeamercolor{block title example}{bg=TealAccent,fg=white}
+\setbeamercolor{block body example}{bg=RowHighlight,fg=TextDark}
+
+% Estética plana (sin sombras ni iconos de navegación distractores)
+\setbeamertemplate{navigation symbols}{}
+\setbeamertemplate{blocks}[rounded][shadow=false]
+\setbeamertemplate{title page}[default][colsep=-4bp,rounded=true,shadow=false]
+\setbeamertemplate{itemize item}{\color{TealAccent}$\blacktriangleright$}
+\setbeamertemplate{itemize subitem}{\color{NavyPrimary}$\bullet$}
+
+% Pie de página limpio y compacto
+\setbeamertemplate{footline}{
+  \leavevmode%
+  \hbox{%
+  \begin{beamercolorbox}[wd=.38\paperwidth,ht=2.3ex,dp=1ex,leftskip=1em]{author in head/foot}%
+    \usebeamerfont{author in head/foot}UNA Puno -- EPIS \,|\, Royer Apaza Quispe
+  \end{beamercolorbox}%
+  \begin{beamercolorbox}[wd=.47\paperwidth,ht=2.3ex,dp=1ex,center]{title in head/foot}%
+    \usebeamerfont{title in head/foot}Modelos de Regresión en Concreto
+  \end{beamercolorbox}%
+  \begin{beamercolorbox}[wd=.15\paperwidth,ht=2.3ex,dp=1ex,right,rightskip=1em]{date in head/foot}%
+    \usebeamerfont{date in head/foot}\insertframenumber{} / \inserttotalframenumber
+  \end{beamercolorbox}}%
+  \vskip0pt%
+}
+
+% Comando auxiliar para etiquetas de métricas compactas
+\newcommand{\metricbadge}[2]{%
+  \colorbox{LightBg}{\scriptsize\textbf{#1:} \textcolor{NavyPrimary}{#2}}%
+}
+
+% ==============================================================================
+% METADATOS DE LA PORTADA
+% ==============================================================================
+\title[Modelos de Regresión]{Aplicación y Análisis Comparativo de Modelos de Regresión}
+\subtitle{Predicción de la Resistencia a la Compresión del Concreto (MPa) y Análisis de Estructuras de Datos Avanzadas}
+\author[Royer Apaza Quispe]{Royer Apaza Quispe}
+\institute[UNA Puno -- EPIS]{
+  \textbf{Universidad Nacional del Altiplano -- Puno}\\
+  Escuela Profesional de Ingeniería de Sistemas (EPIS)\\[0.3em]
+  \textit{Curso: Estructura de Datos Avanzadas}
+}
+\date{Noviembre de 2026}
+
+\begin{document}
+
+% ==============================================================================
+% SLIDE 1: PORTADA
+% ==============================================================================
+\begin{frame}[plain]
+  \vspace{0.3cm}
+  \begin{center}
+    {\small\textcolor{TealAccent}{\textbf{UNIVERSIDAD NACIONAL DEL ALTIPLANO -- PUNO}}}\\
+    {\footnotesize\textcolor{MutedGray}{Escuela Profesional de Ingeniería de Sistemas (EPIS) \;|\; Curso: Estructura de Datos Avanzadas}}
+  \end{center}
+  \vspace{0.2cm}
+  \titlepage
+  \vspace{-0.4cm}
+  \begin{center}
+    \begin{tikzpicture}
+      \draw[TealAccent, line width=1.6pt] (0,0) -- (11.5,0);
+    \end{tikzpicture}\\[0.25em]
+    {\scriptsize\textcolor{MutedGray}{Dataset: Concrete Compressive Strength (UCI ID: 165) \;$\bullet$\; 6 Modelos de Regresión \;$\bullet$\; Python + Scikit-Learn}}
+  \end{center}
+\end{frame}
+
+% ==============================================================================
+% SLIDE 2: PROBLEMA Y DATASET
+% ==============================================================================
+\begin{frame}{1. Planteamiento del Problema y Dataset}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.49\textwidth}
+      \begin{block}{Contexto y Motivación}
+        \footnotesize
+        \begin{itemize}
+          \item La resistencia del concreto (\textbf{MPa}) depende de forma \textbf{no lineal} de la mezcla y edad de curado.
+          \item Los ensayos destructivos en prensa toman \textbf{7 a 28 días}, elevando costos y tiempos en obra.
+          \item \textbf{Propuesta:} predecir la resistencia por regresión antes del ensayo destructivo.
+        \end{itemize}
+      \end{block}
+      \vspace{0.08cm}
+      \begin{block}{Dataset (\texttt{Concrete\_Data.xls})}
+        \footnotesize
+        \begin{itemize}
+          \item \textbf{Fuente:} UCI ML Repository (ID: \texttt{165}).
+          \item \textbf{Registros:} 1,030 originales (0 nulos; 25 duplicados eliminados $\rightarrow$ \textbf{1,005 únicos}).
+          \item \textbf{Variables:} 8 entradas numéricas ($\text{kg/m}^3$ y días) + objetivo \texttt{Resistencia\_MPa}.
+        \end{itemize}
+      \end{block}
+    \end{column}
+    \begin{column}{0.49\textwidth}
+      \centering
+      \includegraphics[width=\textwidth,height=0.69\textheight,keepaspectratio]{figuras/correlacion.png}\\[-0.15em]
+      {\scriptsize\textcolor{MutedGray}{\textbf{Correlaciones:} Cemento ($+0.49$), Superplast. ($+0.34$), Edad ($+0.34$), Agua ($-0.27$).}}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ==============================================================================
+% SLIDE 3: OBJETIVOS
+% ==============================================================================
+\begin{frame}{2. Objetivos del Proyecto}
+  \begin{block}{Objetivo General}
+    Aplicar, evaluar y comparar \textbf{seis modelos de regresión} sobre el dataset de resistencia a la compresión del concreto, integrando el análisis de su precisión predictiva, costo computacional y \textbf{estructuras de datos subyacentes}.
+  \end{block}
+  \vspace{0.35cm}
+  \begin{exampleblock}{Objetivos Específicos}
+    \begin{enumerate}
+      \setlength\itemsep{0.6em}
+      \item \textbf{Preprocesamiento sin fuga de datos:} Implementar un flujo reproducible (\texttt{Pipeline} + \texttt{StandardScaler}, división 80/20 y validación cruzada 5-fold) que garantice equidad entre modelos sensibles y no sensibles a la escala.
+      \item \textbf{Modelado y estructuras de datos:} Entrenar y optimizar 6 algoritmos (Linear, KNNR, DTR, SVMR, ANNR y RFR) mediante \texttt{GridSearchCV}, analizando las estructuras de datos que determinan su comportamiento temporal.
+      \item \textbf{Evaluación y selección:} Contrastar el rendimiento (MSE, RMSE, MAE, $R^2$) y los tiempos de entrenamiento e inferencia (ms) para seleccionar el regresor más adecuado para ingeniería civil.
+    \end{enumerate}
+  \end{exampleblock}
+\end{frame}
+
+% ==============================================================================
+% SLIDE 4: MÉTODOS - PREPROCESAMIENTO Y MÉTRICAS
+% ==============================================================================
+\begin{frame}{3. Métodos: Flujo Experimental, Preprocesamiento y Métricas}
+  \centering
+  \resizebox{\textwidth}{!}{%
+  \begin{tikzpicture}[
+    node distance=0.32cm,
+    box/.style={rectangle, rounded corners=4pt, draw=NavyPrimary, fill=LightBg,
+                thick, minimum height=0.86cm, text width=2.05cm, align=center, font=\scriptsize\bfseries},
+    arr/.style={-{Stealth[length=2.2mm]}, thick, TealAccent}
+  ]
+    \node[box] (n1) {Dataset UCI\\1,030 filas};
+    \node[box, right=of n1] (n2) {Limpieza\\1,005 únicas};
+    \node[box, right=of n2] (n3) {Split 80/20\\804 / 201};
+    \node[box, right=of n3, fill=RowHighlight, draw=TealAccent] (n4) {Pipeline\\Scaler + Modelo};
+    \node[box, right=of n4] (n5) {GridSearchCV\\5-Fold CV};
+    \node[box, right=of n5] (n6) {Test Final\\Métricas + ms};
+    \draw[arr] (n1)--(n2); \draw[arr] (n2)--(n3); \draw[arr] (n3)--(n4);
+    \draw[arr] (n4)--(n5); \draw[arr] (n5)--(n6);
+  \end{tikzpicture}}
+
+  \vspace{0.35cm}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.49\textwidth}
+      \begin{block}{¿Por qué \texttt{StandardScaler} en \texttt{Pipeline}?}
+        \begin{itemize}
+          \item Ajusta $\mu$ y $\sigma$ \textbf{solo en entrenamiento} (evita \textit{data leakage}).
+          \item \textbf{KNNR:} evita que variables de gran escala dominen distancias.
+          \item \textbf{SVMR:} estabiliza el kernel RBF $\exp(-\gamma\|x-x'\|^2)$.
+          \item \textbf{ANNR:} acelera la convergencia del optimizador Adam.
+        \end{itemize}
+      \end{block}
+    \end{column}
+    \begin{column}{0.49\textwidth}
+      \begin{block}{Métricas de Evaluación}
+        \begin{itemize}
+          \item $\text{MSE} = \frac{1}{n}\sum (y_i - \hat{y}_i)^2$ \;\;|\;\; $\text{RMSE} = \sqrt{\text{MSE}}$ (MPa)
+          \item $\text{MAE} = \frac{1}{n}\sum |y_i - \hat{y}_i|$ (error absoluto en MPa)
+          \item $R^2 = 1 - \frac{\sum (y_i - \hat{y}_i)^2}{\sum (y_i - \bar{y})^2}$ (varianza explicada)
+          \item \textbf{Costo:} tiempo de entrenamiento e inferencia (ms).
+        \end{itemize}
+      \end{block}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ==============================================================================
+% SLIDE 5: MÉTODOS - MODELOS Y ESTRUCTURAS DE DATOS
+% ==============================================================================
+\begin{frame}{3. Métodos: Modelos, Hiperparámetros y Estructuras de Datos}
+  \centering
+  \renewcommand{\arraystretch}{1.28}
+  \scriptsize
+  \begin{tabular}{@{}llll@{}}
+    \toprule
+    \textbf{Modelo} & \textbf{Hiperparámetros Óptimos (\texttt{GridSearchCV})} & \textbf{Estructura de Datos Subyacente} & \textbf{Inferencia (1 ej.)} \\
+    \midrule
+    \textbf{Linear} & OLS (\texttt{fit\_intercept=True}) & Matrices densas / Descomposición SVD & $O(d)$ \\
+    \textbf{KNNR} & $k=5$, \texttt{distance}, $p=2$, \texttt{kd\_tree}* & Árbol espacial (\textbf{KD-Tree} / Ball-Tree) & $O(\log n)$ prom. \\
+    \textbf{DTR} & \texttt{min\_samples\_leaf=2} (prof. real = 15) & Árbol binario de partición (695 nodos) & $O(\text{profundidad})$ \\
+    \textbf{SVMR} & Kernel RBF, $C=500$, $\epsilon=1.0$, $\gamma=\text{scale}$ & Matriz de Gram + 613 Vectores de Soporte & $O(n_{SV}\cdot d)$ \\
+    \textbf{ANNR} & Capas \texttt{(128, 64)}, $\alpha=10^{-4}$, \texttt{early\_stop} & Tensores de pesos ($W^{(l)}, b^{(l)}$) + DAG & $O(W)$ \\
+    \rowcolor{RowHighlight}
+    \textbf{RFR} & 300 árboles, \texttt{max\_depth=18}, \texttt{max\_feat=0.7} & Bosque (ensamble) de $B$ árboles binarios & $O(B\cdot\text{prof.})$ \\
+    \bottomrule
+  \end{tabular}
+
+  \vspace{0.3cm}
+  \begin{alertblock}{Análisis Estructural en KNNR: KD-Tree vs. Ball-Tree ($d = 8$)}
+    Ambos algoritmos arrojaron \textbf{idéntica precisión} ($R^2=0.7813$, $\text{RMSE}=8.08\text{ MPa}$). En dimensionalidad moderada ($d=8$), \texttt{ball\_tree} ($3.37\text{ ms}$) y \texttt{kd\_tree} ($3.63\text{ ms}$) muestran latencias muy cercanas; los árboles espaciales evitan la búsqueda lineal por fuerza bruta.
+  \end{alertblock}
+\end{frame}
+
+% ==============================================================================
+% SLIDE 6: RESULTADOS - COMPARATIVA GENERAL
+% ==============================================================================
+\begin{frame}{4. Resultados: Tabla Comparativa y Métricas Globales}
+  \centering
+  \renewcommand{\arraystretch}{1.14}
+  \scriptsize
+  \begin{tabular}{@{}lrrrrrr@{}}
+    \toprule
+    \textbf{Modelo} & \textbf{MSE} & \textbf{RMSE (MPa)} & \textbf{MAE (MPa)} & \textbf{$R^2$ Test} & \textbf{$R^2$ CV (5-fold)} & \textbf{Inferencia (ms)} \\
+    \midrule
+    \rowcolor{RowHighlight}
+    \textbf{RFR (Ensamble)} & \textbf{25.90} & \textbf{5.09} & \textbf{3.46} & \textbf{0.9132} & \textbf{0.8906} & 137.21 \\
+    \textbf{ANNR (MLP)}     & 31.27 & 5.59 & 3.79 & 0.8952 & 0.8859 & 1.95 \\
+    \textbf{DTR}            & 36.49 & 6.04 & 4.17 & 0.8777 & 0.8007 & \textbf{1.25} \\
+    \textbf{SVMR (RBF)}     & 39.64 & 6.30 & 4.03 & 0.8671 & 0.8657 & 10.46 \\
+    \textbf{KNNR}           & 65.24 & 8.08 & 5.84 & 0.7813 & 0.6980 & 2.86 \\
+    \textbf{Linear (OLS)}   & 125.27 & 11.19 & 8.90 & 0.5801 & 0.5895 & 1.35 \\
+    \bottomrule
+  \end{tabular}
+
+  \vspace{0.18cm}
+  \includegraphics[width=0.88\textwidth,height=0.49\textheight,keepaspectratio]{figuras/comparacion_metricas.png}
+\end{frame}
+
+% ==============================================================================
+% SLIDE 7: RESULTADOS INDIVIDUALES (1/3) — LINEAR Y KNNR
+% ==============================================================================
+\begin{frame}{4. Resultados Individuales (1/3): Linear Regression y KNNR}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.49\textwidth}
+      \centering
+      {\small\textbf{\textcolor{NavyPrimary}{Regresión Lineal Múltiple (OLS)}}}\\[0.15em]
+      \includegraphics[width=\textwidth]{figuras/modelo_linear.png}\\[0.2em]
+      \metricbadge{$R^2$}{0.5801} \; \metricbadge{RMSE}{11.19 MPa} \; \metricbadge{MAE}{8.90 MPa}\\[0.25em]
+      {\scriptsize\raggedright\textcolor{MutedGray}{Fuerte dispersión y subestimación en resistencias altas debido a la naturaleza no lineal de la curva de curado.}}
+    \end{column}
+    \begin{column}{0.49\textwidth}
+      \centering
+      {\small\textbf{\textcolor{TealAccent}{K-Vecinos Más Cercanos (KNNR -- KD-Tree)}}}\\[0.15em]
+      \includegraphics[width=\textwidth]{figuras/modelo_knnr.png}\\[0.2em]
+      \metricbadge{$R^2$}{0.7813} \; \metricbadge{RMSE}{8.08 MPa} \; \metricbadge{MAE}{5.84 MPa}\\[0.25em]
+      {\scriptsize\raggedright\textcolor{MutedGray}{Mejora notable frente al modelo lineal (+0.20 en $R^2$); sensible a zonas con baja densidad de muestras.}}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ==============================================================================
+% SLIDE 8: RESULTADOS INDIVIDUALES (2/3) — DTR Y SVMR
+% ==============================================================================
+\begin{frame}{4. Resultados Individuales (2/3): DTR y SVMR (RBF)}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.49\textwidth}
+      \centering
+      {\small\textbf{\textcolor{AmberAccent}{Árbol de Decisión (DTR)}}}\\[0.15em]
+      \includegraphics[width=\textwidth]{figuras/modelo_dtr.png}\\[0.2em]
+      \metricbadge{$R^2$}{0.8777} \; \metricbadge{RMSE}{6.04 MPa} \; \metricbadge{MAE}{4.17 MPa}\\[0.25em]
+      {\scriptsize\raggedright\textcolor{MutedGray}{695 nodos y 348 hojas; captura interacciones no lineales con la inferencia más rápida (1.25 ms), pero mayor varianza en CV ($0.8007$).}}
+    \end{column}
+    \begin{column}{0.49\textwidth}
+      \centering
+      {\small\textbf{\textcolor{NavyPrimary}{Vectores de Soporte (SVMR -- RBF)}}}\\[0.15em]
+      \includegraphics[width=\textwidth]{figuras/modelo_svmr.png}\\[0.2em]
+      \metricbadge{$R^2$}{0.8671} \; \metricbadge{RMSE}{6.30 MPa} \; \metricbadge{MAE}{4.03 MPa}\\[0.25em]
+      {\scriptsize\raggedright\textcolor{MutedGray}{Excelente consistencia entre CV ($0.8657$) y test ($0.8671$); retiene 613 vectores de soporte (76.2\% del entrenamiento).}}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ==============================================================================
+% SLIDE 9: RESULTADOS INDIVIDUALES (3/3) — ANNR Y RFR
+% ==============================================================================
+\begin{frame}{4. Resultados Individuales (3/3): ANNR y Random Forest (RFR)}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.49\textwidth}
+      \centering
+      {\small\textbf{\textcolor{NavyPrimary}{Red Neuronal Multicapa (ANNR)}}}\\[0.15em]
+      \includegraphics[width=\textwidth]{figuras/modelo_annr.png}\\[0.2em]
+      \metricbadge{$R^2$}{0.8952} \; \metricbadge{RMSE}{5.59 MPa} \; \metricbadge{MAE}{3.79 MPa}\\[0.25em]
+      {\scriptsize\raggedright\textcolor{MutedGray}{Arquitectura (128, 64) con 9,473 parámetros y \textit{early stopping} en época 226; residuales muy centrados y baja latencia (1.95 ms).}}
+    \end{column}
+    \begin{column}{0.49\textwidth}
+      \centering
+      {\small\textbf{\textcolor{TealAccent}{Random Forest Regressor (RFR -- Ganador)}}}\\[0.15em]
+      \includegraphics[width=\textwidth]{figuras/modelo_rfr.png}\\[0.2em]
+      \metricbadge{$R^2$}{\textbf{0.9132}} \; \metricbadge{RMSE}{\textbf{5.09 MPa}} \; \metricbadge{MAE}{\textbf{3.46 MPa}}\\[0.25em]
+      {\scriptsize\raggedright\textcolor{MutedGray}{Mejor ajuste global sobre la línea ideal $y=x$ y menor dispersión de residuales al promediar 300 árboles binarios.}}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ==============================================================================
+% SLIDE 10: COSTO COMPUTACIONAL
+% ==============================================================================
+\begin{frame}{4. Resultados: Análisis de Costo Computacional}
+  \centering
+  \includegraphics[width=0.92\textwidth,height=0.53\textheight,keepaspectratio]{figuras/costo_computacional.png}
+
+  \vspace{0.15cm}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.49\textwidth}
+      \begin{block}{Entrenamiento}
+        \begin{itemize}\scriptsize
+          \item \textbf{Más rápidos:} Linear (4.06 ms), KNNR (5.14 ms) y DTR (5.45 ms).
+          \item \textbf{Más costoso:} ANNR (2,174 ms) por optimización iterativa en 226 épocas.
+        \end{itemize}
+      \end{block}
+    \end{column}
+    \begin{column}{0.49\textwidth}
+      \begin{block}{Inferencia (201 muestras)}
+        \begin{itemize}\scriptsize
+          \item \textbf{Ultrarrápidos:} DTR (1.25 ms), Linear (1.35 ms) y ANNR (1.95 ms).
+          \item \textbf{RFR (137.21 ms):} recorre 300 árboles con sobrecosto de hilos paralelos, aún viable en tiempo real.
+        \end{itemize}
+      \end{block}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ==============================================================================
+% SLIDE 11: SELECCIÓN DEL MEJOR MODELO Y CONCLUSIONES
+% ==============================================================================
+\begin{frame}{4. Selección del Mejor Modelo y Conclusiones}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.47\textwidth}
+      \begin{exampleblock}{Modelo Seleccionado: Random Forest (RFR)}
+        \begin{itemize}
+          \item \textbf{Mayor precisión:} $R^2 = 0.9132$, $\text{RMSE} = 5.09\text{ MPa}$ y $\text{MAE} = 3.46\text{ MPa}$.
+          \item \textbf{Reducción de error:} disminuye el RMSE en \textbf{54.5\%} respecto a Regresión Lineal.
+          \item \textbf{Variables más influyentes:} Edad (35.2\%), Cemento (27.6\%) y Agua (10.5\%).
+          \item \textbf{Alternativa baja latencia:} ANNR ($R^2 = 0.8952$, inferencia de 1.95 ms).
+        \end{itemize}
+      \end{exampleblock}
+    \end{column}
+    \begin{column}{0.51\textwidth}
+      \begin{block}{Conclusiones Principales}
+        \begin{itemize}
+          \item \textbf{No linealidad crítica:} los ensambles de árboles y redes neuronales superan ampliamente a OLS por capturar interacciones químicas y de curado.
+          \item \textbf{Impacto del preprocesamiento:} \texttt{StandardScaler} en \texttt{Pipeline} evitó \textit{data leakage} y permitió convergencia óptima en KNNR, SVMR y ANNR.
+          \item \textbf{Estructuras de datos:} existe un compromiso claro entre la simplicidad estructural ($O(d)$ / $O(\text{prof.})$) y la capacidad predictiva (bosques y grafos neuronales).
+          \item \textbf{Impacto práctico:} permite pre-evaluar mezclas de concreto en milisegundos, reduciendo ensayos destructivos.
+        \end{itemize}
+      \end{block}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ==============================================================================
+% SLIDE 12: CIERRE Y CÓDIGO FUENTE
+% ==============================================================================
+\begin{frame}{5. Código Fuente y Recursos Reproducibles}
+  \vspace{0.2cm}
+  \begin{center}
+    {\Large\bfseries\textcolor{NavyPrimary}{¡Muchas gracias por su atención!}}\\[0.35em]
+    {\small\textcolor{MutedGray}{Royer Apaza Quispe \;|\; Escuela Profesional de Ingeniería de Sistemas -- UNA Puno}}
+  \end{center}
+  \vspace{0.35cm}
+
+  \begin{exampleblock}{Acceso al Código Fuente y Notebook Ejecutable}
+    \vspace{0.15cm}
+    \centering
+    {\small\textbf{Enlace público (Google Colab / GitHub / Google Drive):}}\\[0.4em]
+    \fcolorbox{TealAccent}{white}{\parbox{0.85\textwidth}{\centering\vspace{0.22cm}\ttfamily\small\textcolor{NavyPrimary}{https://github.com/usuario/proyecto-regresion-concreto} \;|\; \textcolor{MutedGray}{[Pegar enlace público aquí]}\vspace{0.22cm}}}
+    \vspace{0.15cm}
+  \end{exampleblock}
+
+  \vspace{0.25cm}
+  \begin{block}{Archivos del Proyecto}
+    \centering\scriptsize
+    \texttt{proyecto\_regresion\_concreto.ipynb} \;\;$\bullet$\;\;
+    \texttt{Concrete\_Data.xls} \;\;$\bullet$\;\;
+    \texttt{figuras/*.png} (300 dpi) \;\;$\bullet$\;\;
+    \texttt{requirements.txt} \;\;$\bullet$\;\;
+    \texttt{presentacion\_regresion.tex}
+  \end{block}
+\end{frame}
+
+\end{document}
